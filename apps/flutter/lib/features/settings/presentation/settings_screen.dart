@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,7 +15,7 @@ class SettingsScreen extends ConsumerWidget {
     final workspace = ref.watch(workspaceControllerProvider).value;
     final width = MediaQuery.sizeOf(context).width;
 
-    return Scaffold(
+    return GlassPage(
       appBar: AppBar(title: const Text('Settings')),
       body: Center(child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 980),

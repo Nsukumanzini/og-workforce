@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/app_providers.dart';
@@ -10,7 +11,7 @@ class _DocumentVaultScreenState extends ConsumerState<DocumentVaultScreen> {
   Future<List<Map<String, dynamic>>> _load() async { final workspace = ref.read(workspaceControllerProvider).value; if (workspace == null) return []; return ref.read(businessBrainRepositoryProvider).list('documents', workspace.id, orderBy: 'created_at'); }
   void reload() => setState(() => documents = _load());
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => GlassPage(
         appBar: AppBar(
           title: const Text('Documents'),
           actions: [IconButton(tooltip: 'Refresh', onPressed: reload, icon: const Icon(Icons.refresh))],

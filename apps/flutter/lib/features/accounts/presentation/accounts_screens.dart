@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,7 +9,7 @@ import '../accounts_providers.dart';
 class AccountsDashboard extends ConsumerWidget {
   const AccountsDashboard({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => GlassPage(
     appBar: AppBar(title: const Text('Accounts & Collections'), actions: [
       IconButton(tooltip: 'Refresh', onPressed: () => ref.invalidate(invoicesProvider), icon: const Icon(Icons.refresh_rounded)),
       const SizedBox(width: 8),
@@ -91,7 +92,7 @@ class _InvoiceCreateScreenState extends ConsumerState<InvoiceCreateScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => GlassPage(
     appBar: AppBar(title: const Text('Create invoice')),
     body: ref.watch(crmContactsProvider).when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -144,7 +145,7 @@ class _InvoiceListScreenState extends ConsumerState<InvoiceListScreen> {
   void dispose() { _search.dispose(); super.dispose(); }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => GlassPage(
     appBar: AppBar(title: Text(widget.contactId == null ? 'Invoices' : 'Customer invoices'), actions: [
       IconButton(tooltip: 'Create invoice', onPressed: () => context.go('/accounts/invoices/new'), icon: const Icon(Icons.add_rounded)),
     ]),
@@ -235,7 +236,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => GlassPage(
     appBar: AppBar(title: const Text('Invoice'), actions: [IconButton(tooltip: 'Refresh', onPressed: _busy ? null : _reload, icon: const Icon(Icons.refresh_rounded))]),
     body: FutureBuilder<Map<String, dynamic>>(
       future: _invoiceFuture,

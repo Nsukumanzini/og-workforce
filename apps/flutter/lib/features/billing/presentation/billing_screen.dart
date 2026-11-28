@@ -1,3 +1,4 @@
+import '../../../app/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,7 +12,7 @@ class BillingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(billingStatusProvider);
     final plans = ref.watch(billingPlansProvider);
-    return Scaffold(
+    return GlassPage(
       appBar: AppBar(title: const Text('Plan & Billing')),
       body: RefreshIndicator(
         onRefresh: () async {

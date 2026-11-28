@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,7 +10,7 @@ class WorkforceScreen extends ConsumerWidget {
   const WorkforceScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => GlassPage(
     appBar: AppBar(title: const Text('AI Workforce'), actions: [IconButton(tooltip: 'Set up an AI agent', onPressed: () => context.go('/setup/agents'), icon: const Icon(Icons.add_circle_outline)), const SizedBox(width: 8)]),
     body: ref.watch(workforceSummaryProvider).when(
       loading: () => const Center(child: CircularProgressIndicator()),

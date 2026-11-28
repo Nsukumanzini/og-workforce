@@ -1,3 +1,4 @@
+import '../../../app/theme/glass.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +10,7 @@ class TenderDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final opportunities = ref.watch(tenderOpportunitiesProvider);
-    return Scaffold(
+    return GlassPage(
       appBar: AppBar(title: const Text('Tender Agent')),
       body: opportunities.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -57,7 +58,7 @@ class TenderOpportunityScreen extends ConsumerWidget {
     final provider = FutureProvider.autoDispose(
       (ref) => ref.read(tendersRepositoryProvider).opportunity(id),
     );
-    return Scaffold(
+    return GlassPage(
       appBar: AppBar(title: const Text('Tender opportunity')),
       body: ref
           .watch(provider)
@@ -103,7 +104,7 @@ class TenderWorkspaceScreen extends ConsumerWidget {
     final provider = FutureProvider.autoDispose(
       (ref) => ref.read(tendersRepositoryProvider).workspace(id),
     );
-    return Scaffold(
+    return GlassPage(
       appBar: AppBar(title: const Text('Tender workspace')),
       body: ref
           .watch(provider)

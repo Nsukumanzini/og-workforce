@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -59,7 +60,7 @@ class _InvoiceEditScreenState extends ConsumerState<InvoiceEditScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => GlassPage(
     appBar: AppBar(title: const Text('Edit invoice')),
     body: _loading
         ? const Center(child: CircularProgressIndicator())

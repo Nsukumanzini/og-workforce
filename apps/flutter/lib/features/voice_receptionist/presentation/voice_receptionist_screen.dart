@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/voice_receptionist_models.dart';
@@ -30,7 +31,7 @@ class _VoiceState extends ConsumerState<VoiceReceptionistScreen> {
   Widget build(BuildContext context) {
     final agent = ref.watch(voiceAgentProvider);
     final policy = ref.watch(voicePolicyProvider);
-    return Scaffold(
+    return GlassPage(
       appBar: AppBar(
         title: const Text('Voice Receptionist'),
         actions: [

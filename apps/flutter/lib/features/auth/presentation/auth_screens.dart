@@ -6,49 +6,82 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/app_providers.dart';
-import '../../../app/theme/workforce_theme.dart';
+import '../../../app/theme/glass.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/validation/validators.dart';
 
 class AuthPage extends StatelessWidget {
-  const AuthPage({super.key, required this.title, required this.subtitle, required this.child});
+  const AuthPage({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.child,
+  });
   final String title;
   final String subtitle;
   final Widget child;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 32),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 490),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Center(child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                decoration: BoxDecoration(color: WorkforceTheme.mint, borderRadius: BorderRadius.circular(16)),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.hub_rounded, color: WorkforceTheme.forest, size: 21),
-                  SizedBox(width: 9),
-                  Text('OG WORKFORCE', style: TextStyle(color: WorkforceTheme.forestDeep, fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
-                ]),
-              )),
-              const SizedBox(height: 30),
-              Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 8),
-              Text(subtitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              const SizedBox(height: 25),
-              Card(
-                child: Padding(padding: const EdgeInsets.all(22), child: child),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GlassPage(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 780;
+          return Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(wide ? 40 : 16),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (wide) ...[
+                    const ExcludeSemantics(child: GlassOrb(size: 260)),
+                    const SizedBox(width: 56),
+                  ],
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 450),
+                      child: GlassPanel(
+                        blur: true,
+                        padding: EdgeInsets.all(wide ? 32 : 22),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                const GlassMark(),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    'OG Workforce',
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 28),
+                            Text(title, style: theme.textTheme.headlineLarge),
+                            const SizedBox(height: 8),
+                            Text(
+                              subtitle,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            child,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 18),
-              Text('A clearer way to run your business.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
-            ]),
-          ),
-        ),
+            ),
+          );
+        },
       ),
-    ),
-  );
+    );
+  }
 }
 
 class WelcomeScreen extends StatelessWidget {

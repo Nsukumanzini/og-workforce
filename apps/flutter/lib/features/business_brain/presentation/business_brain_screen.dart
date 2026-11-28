@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,7 +31,7 @@ class BusinessBrainScreen extends ConsumerWidget {
     ];
     final completed = sections.where((section) => section.complete).length;
     final completion = completed / sections.length;
-    return Scaffold(
+    return GlassPage(
       appBar: AppBar(title: const Text('Business Brain')),
       body: LayoutBuilder(builder: (context, constraints) {
         final columns = constraints.maxWidth >= 900 ? 3 : constraints.maxWidth >= 600 ? 2 : 1;

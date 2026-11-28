@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_providers.dart';
@@ -191,7 +192,7 @@ class _BusinessBrainModuleScreenState extends ConsumerState<BusinessBrainModuleS
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => GlassPage(
     appBar: AppBar(
       title: Text(widget.title),
       actions: [

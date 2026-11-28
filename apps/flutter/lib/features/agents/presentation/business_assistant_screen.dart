@@ -2,22 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_providers.dart';
+import '../../../app/theme/glass.dart';
 import '../data/business_assistant_repository.dart';
 
 class BusinessAssistantScreen extends ConsumerStatefulWidget {
   const BusinessAssistantScreen({super.key});
 
   @override
-  ConsumerState<BusinessAssistantScreen> createState() => _BusinessAssistantScreenState();
+  ConsumerState<BusinessAssistantScreen> createState() =>
+      _BusinessAssistantScreenState();
 }
 
-class _BusinessAssistantScreenState extends ConsumerState<BusinessAssistantScreen> {
-  final input = TextEditingController();
-  AssistantSession? session;
-  List<AssistantSession> sessions = [];
-  List<AssistantMessage> messages = [];
-  bool busy = false;
-  String? error;
+class _BusinessAssistantScreenState
+    extends ConsumerState<BusinessAssistantScreen> {
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+  AssistantSession? _session;
+  List<AssistantSession> _sessions = [];
+  List<AssistantMessage> _messages = [];
+  bool _loading = true;
+  bool _sending = false;
+  bool _loadFailed = false;
 
   @override
   void initState() {
@@ -27,173 +32,232 @@ class _BusinessAssistantScreenState extends ConsumerState<BusinessAssistantScree
 
   @override
   void dispose() {
-    input.dispose();
+    _input.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
-    setState(() { busy = true; error = null; });
     try {
-      final repo = ref.read(businessAssistantRepositoryProvider);
-      sessions = await repo.listSessions();
-      if (sessions.isNotEmpty) {
-        session = sessions.first;
-        messages = await repo.messages(session!.id);
-      } else {
-        session = null;
-        messages = [];
+      final repository = ref.read(businessAssistantRepositoryProvider);
+      final sessions = await repository.listSessions();
+      final session = sessions.firstOrNull;
+      final messages = session == null
+          ? <AssistantMessage>[]
+          : await repository.messages(session.id);
+      if (!mounted) return;
+      setState(() {
+        _sessions = sessions;
+        _session = session;
+        _messages = messages;
+        _loading = false;
+        _loadFailed = false;
+      });
+      _scrollToLatest();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadFailed = true;
+      });
+    }
+  }
+
+  Future<void> _select(AssistantSession session) async {
+    setState(() => _loading = true);
+    try {
+      final messages = await ref
+          .read(businessAssistantRepositoryProvider)
+          .messages(session.id);
+      if (!mounted) return;
+      setState(() {
+        _session = session;
+        _messages = messages;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the conversation.')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+        _scrollToLatest();
       }
-    } catch (e) {
-      error = '$e';
     }
-    if (mounted) setState(() => busy = false);
   }
 
-  Future<void> _newSession() async {
-    setState(() => busy = true);
-    try {
-      final created = await ref.read(businessAssistantRepositoryProvider).createSession();
-      sessions = [created, ...sessions];
-      session = created;
-      messages = [];
-      error = null;
-    } catch (e) {
-      error = 'Could not create a conversation: $e';
-    }
-    if (mounted) setState(() => busy = false);
-  }
-
-  Future<void> _select(AssistantSession selected) async {
-    setState(() { busy = true; session = selected; error = null; });
-    try {
-      messages = await ref.read(businessAssistantRepositoryProvider).messages(selected.id);
-    } catch (e) {
-      error = 'Could not load this conversation: $e';
-    }
-    if (mounted) setState(() => busy = false);
+  void _scrollToLatest() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    });
   }
 
   Future<void> _send() async {
-    final text = input.text.trim();
-    if (text.isEmpty || busy) return;
-    if (session == null) {
-      await _newSession();
-      if (session == null) return;
-    }
-    input.clear();
-    setState(() {
-      busy = true;
-      error = null;
-      messages = [...messages, AssistantMessage(role: 'user', content: text)];
-    });
+    final text = _input.text.trim();
+    if (text.isEmpty || _loading || _sending || _loadFailed) return;
+    setState(() => _sending = true);
+    final previousMessages = _messages;
     try {
-      messages = [...messages, await ref.read(businessAssistantRepositoryProvider).send(session!.id, text)];
-    } catch (e) {
-      messages = messages.where((message) => message.role != 'user' || message.content != text).toList();
-      error = 'Your message was not sent: $e';
+      final repository = ref.read(businessAssistantRepositoryProvider);
+      final session = _session ?? await repository.createSession();
+      if (!mounted) return;
+      setState(() {
+        if (_session == null) _sessions = [session, ..._sessions];
+        _session = session;
+        _input.clear();
+        _messages = [
+          ..._messages,
+          AssistantMessage(role: 'user', content: text),
+        ];
+      });
+      _scrollToLatest();
+      final answer = await repository.send(session.id, text);
+      if (!mounted) return;
+      setState(() => _messages = [..._messages, answer]);
+    } catch (_) {
+      if (!mounted) return;
+      _messages = previousMessages;
+      if (_input.text.isEmpty) _input.text = text;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not send the message. Try again.')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _sending = false);
+        _scrollToLatest();
+      }
     }
-    if (mounted) setState(() => busy = false);
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Business Assistant'),
-          actions: [
-            if (sessions.isNotEmpty)
-              PopupMenuButton<AssistantSession>(
-                tooltip: 'Conversation history',
-                icon: const Icon(Icons.history),
-                onSelected: _select,
-                itemBuilder: (_) => sessions
-                    .map((value) => PopupMenuItem(value: value, child: Text(value.title, maxLines: 1, overflow: TextOverflow.ellipsis)))
-                    .toList(),
+  Widget build(BuildContext context) => GlassPage(
+    appBar: AppBar(
+      title: const Text('Business Assistant'),
+      actions: [
+        if (_sessions.isNotEmpty)
+          PopupMenuButton<AssistantSession>(
+            icon: const Icon(Icons.history),
+            tooltip: 'Conversation history',
+            enabled: !_loading && !_sending,
+            onSelected: _select,
+            itemBuilder: (context) => [
+              for (final session in _sessions)
+                PopupMenuItem(value: session, child: Text(session.title)),
+            ],
+          ),
+        IconButton(
+          tooltip: 'New conversation',
+          icon: const Icon(Icons.add),
+          onPressed: _loading || _sending || _loadFailed
+              ? null
+              : () {
+                  setState(() {
+                    _session = null;
+                    _messages = [];
+                    _input.clear();
+                  });
+                },
+        ),
+      ],
+    ),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 850),
+        child: Column(
+          children: [
+            Expanded(child: _conversation()),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+              child: GlassPanel(
+                blur: true,
+                padding: const EdgeInsets.all(8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _input,
+                        enabled: !_loading && !_loadFailed && !_sending,
+                        maxLines: 4,
+                        minLines: 1,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _send(),
+                        decoration: const InputDecoration(
+                          hintText: 'Ask about your business…',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: IconButton.filled(
+                        onPressed: _loading || _sending || _loadFailed
+                            ? null
+                            : _send,
+                        tooltip: 'Send message',
+                        icon: const Icon(Icons.arrow_upward_rounded),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            IconButton(tooltip: 'New conversation', onPressed: busy ? null : _newSession, icon: const Icon(Icons.add_comment_outlined)),
+            ),
           ],
         ),
-        body: Column(
-          children: [
-            if (error != null)
-              MaterialBanner(
-                content: Text(error!),
-                leading: const Icon(Icons.error_outline),
-                actions: [TextButton(onPressed: _load, child: const Text('Retry'))],
-              ),
-            Expanded(
-              child: busy && messages.isEmpty
-                  ? const Center(child: CircularProgressIndicator())
-                  : messages.isEmpty
-                      ? const Center(child: Text('Start a conversation. Ask about your business.'))
-                      : ListView(
-                          padding: const EdgeInsets.all(12),
-                          children: messages.map((message) => _messageCard(context, message)).toList(),
-                        ),
-            ),
-            if (busy) const LinearProgressIndicator(),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(children: [
-                  Expanded(
-                    child: TextField(
-                      controller: input,
-                      onSubmitted: (_) => _send(),
-                      minLines: 1,
-                      maxLines: 4,
-                      decoration: const InputDecoration(hintText: 'Ask your Business Assistant'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(tooltip: 'Send', onPressed: busy ? null : _send, icon: const Icon(Icons.send)),
-                ]),
-              ),
-            ),
-          ],
+      ),
+    ),
+  );
+
+  Widget _conversation() {
+    if (_loading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          semanticsLabel: 'Loading conversation',
         ),
       );
-
-  Widget _messageCard(BuildContext context, AssistantMessage message) => Align(
-        alignment: message.role == 'user' ? Alignment.centerRight : Alignment.centerLeft,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: Card(
-            color: message.role == 'user' ? Theme.of(context).colorScheme.primaryContainer : null,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(message.content),
-                if (message.sources.isNotEmpty)
-                  TextButton.icon(
-                    onPressed: () => _showSources(message.sources),
-                    icon: const Icon(Icons.menu_book_outlined, size: 18),
-                    label: Text('${message.sources.length} sources'),
-                  ),
-              ]),
+    }
+    if (_loadFailed) {
+      return GlassEmptyState(
+        icon: Icons.cloud_off_outlined,
+        title: 'Could not load the conversation',
+        action: OutlinedButton(
+          onPressed: () {
+            setState(() => _loading = true);
+            _load();
+          },
+          child: const Text('Try again'),
+        ),
+      );
+    }
+    if (_messages.isEmpty && !_sending) {
+      return const GlassEmptyState(
+        icon: Icons.auto_awesome_outlined,
+        title: 'What can I help with?',
+        description:
+            'Ask about your products, policies, or workspace documents.',
+      );
+    }
+    return ListView(
+      controller: _scroll,
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final message in _messages)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: GlassMessage(
+              author: message.role == 'user' ? 'You' : 'Business Assistant',
+              content: message.content,
+              outgoing: message.role == 'user',
+              details: message.sources.map((source) => source.label).toList(),
             ),
           ),
-        ),
-      );
-
-  Future<void> _showSources(List<AssistantSource> sources) => showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        builder: (context) => ListView(
-          padding: const EdgeInsets.all(20),
-          shrinkWrap: true,
-          children: [
-            Text('Sources', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            ...sources.map((source) => ListTile(
-                  leading: const Icon(Icons.description_outlined),
-                  title: Text(source.label),
-                  subtitle: Text([
-                    if (source.page != null) 'Page ${source.page}',
-                    if (source.sheet != null) 'Sheet ${source.sheet}',
-                  ].join(' • ')),
-                )),
-          ],
-        ),
-      );
+        if (_sending)
+          const LinearProgressIndicator(
+            semanticsLabel: 'Waiting for the assistant',
+          ),
+      ],
+    );
+  }
 }

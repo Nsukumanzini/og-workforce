@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/app_providers.dart';
 
@@ -28,7 +29,7 @@ class _BusinessHoursScreenState extends ConsumerState<BusinessHoursScreen> {
     finally { if (mounted) setState(() => saving = false); }
   }
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => GlassPage(
         appBar: AppBar(
           title: const Text('Business Hours'),
           actions: [

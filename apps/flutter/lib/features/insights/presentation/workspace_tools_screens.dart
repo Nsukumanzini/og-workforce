@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,7 +20,7 @@ class AgentSetupScreen extends ConsumerWidget {
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => GlassPage(
         appBar: AppBar(title: const Text('Set up your AI workforce')),
         body: Center(
           child: ConstrainedBox(
@@ -75,7 +76,7 @@ class IntegrationsScreen extends ConsumerWidget {
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => GlassPage(
         appBar: AppBar(title: const Text('Integrations')),
         body: Center(
           child: ConstrainedBox(
@@ -122,7 +123,7 @@ class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => GlassPage(
         appBar: AppBar(title: const Text('Performance')),
         body: ref.watch(workspaceReportProvider).when(
           loading: () => const Center(child: CircularProgressIndicator()),

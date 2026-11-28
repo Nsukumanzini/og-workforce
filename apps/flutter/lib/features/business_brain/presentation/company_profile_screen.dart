@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_providers.dart';
@@ -65,13 +66,13 @@ class _CompanyProfileScreenState extends ConsumerState<CompanyProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (_loading) return const GlassPage(body: Center(child: CircularProgressIndicator()));
     final workspace = ref.watch(workspaceControllerProvider).value;
     Widget field(String key, String label, {int maxLines = 1, TextInputType? keyboardType, String? Function(String?)? validator}) => Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: TextFormField(controller: _controllers[key], maxLines: maxLines, keyboardType: keyboardType, validator: validator, decoration: InputDecoration(labelText: label)),
     );
-    return Scaffold(appBar: AppBar(title: const Text('Company Profile')), body: Form(key: _form, child: ListView(padding: const EdgeInsets.all(24), children: [
+    return GlassPage(appBar: AppBar(title: const Text('Company Profile')), body: Form(key: _form, child: ListView(padding: const EdgeInsets.all(24), children: [
       if (workspace != null) ...[
         Text('Legal organisation name', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),

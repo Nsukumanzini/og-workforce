@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
 
-import '../theme/workforce_theme.dart';
+import '../theme/glass.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Container(
-        width: 68,
-        height: 68,
-        decoration: BoxDecoration(color: WorkforceTheme.forest, borderRadius: BorderRadius.circular(22)),
-        child: const Icon(Icons.hub_rounded, color: Colors.white, size: 33),
+  Widget build(BuildContext context) => GlassPage(
+    body: Center(
+      child: GlassPanel(
+        blur: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const GlassMark(size: 54),
+            const SizedBox(height: 16),
+            Text('OG Workforce', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 20),
+            const CircularProgressIndicator(
+              semanticsLabel: 'Loading workspace',
+            ),
+          ],
+        ),
       ),
-      const SizedBox(height: 17),
-      Text('OG Workforce', style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 27),
-      const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
-    ])),
+    ),
   );
 }
