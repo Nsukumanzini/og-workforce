@@ -6,7 +6,9 @@ export class SupabaseRuntimeRepository implements BusinessBrainReader {
   private async request(path: string, init: RequestInit = {}): Promise<any> {
     const response = await fetch(`${this.url}${path}`, { ...init, headers: { apikey: this.serviceKey, authorization: `Bearer ${this.serviceKey}`, 'content-type': 'application/json', ...(init.headers ?? {}) } });
     if (!response.ok) throw new Error(`Supabase request failed: ${response.status}`);
-    return response.status === 204 ? null : response.json();
+    if (response.status === 204 || response.headers.get('content-length') === '0') return null;
+    const data = await response.text();
+    return data ? JSON.parse(data) : null;
   }
   async list<T extends Record<string, any> = Record<string, any>>(table: string, organisationId: string, filter?: Record<string, unknown>): Promise<T[]> {
     if (!organisationId) throw new Error('Organisation context is required.');
@@ -47,8 +49,36 @@ export class SupabaseRuntimeRepository implements BusinessBrainReader {
                  return Array.isArray(result) ? result : [];
                }
                async searchScopedDocumentChunks(organisationId: string, documentIds: string[], embedding: number[], matchCount = 8, threshold = 0.65): Promise<any[]> { if (embedding.length !== 1536 || !documentIds.length) return []; const result = await this.rpc('search_scoped_document_chunks', { p_organisation_id: organisationId, p_document_ids: documentIds, p_query_embedding: `[${embedding.join(',')}]`, p_match_count: Math.min(50, Math.max(1, matchCount)), p_similarity_threshold: threshold }); return Array.isArray(result) ? result : []; }
-  async loadMessages(context: RequestContext, sessionId: string, limit = 20): Promise<any[]> { const rows = await this.list('agent_messages', context.organisationId, { session_id: sessionId }); return (rows as any[]).slice(-limit); }
-  async appendMessage(context: RequestContext, sessionId: string, role: string, content: string, citations: unknown[] = []): Promise<void> { await this.insert('agent_messages', context.organisationId, { session_id: sessionId, role, content, citations }); }
+  async loadMessages(context: RequestContext, sessionId: string, limit?: number): Promise<any[]> {
+    const params = new URLSearchParams({
+      select: '*',
+      organisation_id: `eq.${context.organisationId}`,
+      session_id: `eq.${sessionId}`,
+      order: 'created_at.desc,id.desc',
+    });
+    if (limit != null) params.set('limit', String(limit));
+    const rows = await this.request(`/rest/v1/agent_messages?${params}`) as any[];
+    return rows.reverse();
+  }
+  async saveAssistantTurn(
+    context: RequestContext,
+    sessionId: string,
+    message: string,
+    answer: string,
+    citations: unknown[],
+    startedAt: string,
+  ): Promise<void> {
+    const shared = { organisation_id: context.organisationId, session_id: sessionId };
+    const repliedAt = new Date(Math.max(Date.now(), Date.parse(startedAt) + 1)).toISOString();
+    await this.request('/rest/v1/agent_messages', {
+      method: 'POST',
+      headers: { prefer: 'return=minimal' },
+      body: JSON.stringify([
+        { ...shared, role: 'user', content: message, citations: [], created_at: startedAt },
+        { ...shared, role: 'assistant', content: answer, citations, created_at: repliedAt },
+      ]),
+    });
+  }
   async resolveContext(accessToken: string, requestedOrganisationId?: string): Promise<RequestContext> {
     if (!accessToken) throw new Error('Authentication required.');
     const user = await this.request('/auth/v1/user', { headers: { authorization: `Bearer ${accessToken}` } });

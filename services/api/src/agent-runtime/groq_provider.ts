@@ -4,14 +4,16 @@ export class GroqProvider implements AiProvider {
   constructor(private readonly apiKey: string, private readonly model = 'llama-3.1-8b-instant', private readonly endpoint = 'https://api.groq.com/openai/v1/chat/completions') {}
   async complete(request: { system: string; messages: Array<{ role: string; content: string }>; tools: string[] }): Promise<string> {
     if (!this.apiKey) throw new Error('AI provider credentials are not configured.');
-    const response = await fetch(this.endpoint, { method: 'POST', headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: this.model, messages: [{ role: 'system', content: request.system }, ...request.messages], temperature: 0.1 }) });
+    const response = await fetch(this.endpoint, { method: 'POST', signal: AbortSignal.timeout(25000), headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: this.model, messages: [{ role: 'system', content: request.system }, ...request.messages], temperature: 0.1 }) });
     if (!response.ok) throw new Error(`AI provider request failed: ${response.status}`);
     const body = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
-    return body.choices?.[0]?.message?.content ?? '';
+    const content = body.choices?.[0]?.message?.content?.trim();
+    if (!content) throw new Error('AI provider returned an empty response.');
+    return content;
   }
   async completeStructured(request: { system: string; messages: Array<{ role: string; content: string }>; schema: string }): Promise<AiCompletion> {
     if (!this.apiKey) throw new Error('AI provider credentials are not configured.');
-    const response = await fetch(this.endpoint, { method:'POST', headers:{ authorization:`Bearer ${this.apiKey}`,'content-type':'application/json' }, body:JSON.stringify({ model:this.model, messages:[{role:'system',content:request.system},...request.messages], temperature:0.1, response_format:{type:'json_object'} }) });
+    const response = await fetch(this.endpoint, { method:'POST', signal: AbortSignal.timeout(25000), headers:{ authorization:`Bearer ${this.apiKey}`,'content-type':'application/json' }, body:JSON.stringify({ model:this.model, messages:[{role:'system',content:request.system},...request.messages], temperature:0.1, response_format:{type:'json_object'} }) });
     if (!response.ok) throw new Error(`AI provider request failed: ${response.status}`);
     const body=await response.json() as any; const content=body.choices?.[0]?.message?.content;
     if(typeof content!=='string') throw new Error('AI provider returned no structured content.');

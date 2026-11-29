@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_providers.dart';
 import '../../../app/theme/glass.dart';
+import '../../../core/errors/app_failure.dart';
 import '../data/business_assistant_repository.dart';
 
 class BusinessAssistantScreen extends ConsumerStatefulWidget {
@@ -116,12 +117,18 @@ class _BusinessAssistantScreenState
       final answer = await repository.send(session.id, text);
       if (!mounted) return;
       setState(() => _messages = [..._messages, answer]);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       _messages = previousMessages;
       if (_input.text.isEmpty) _input.text = text;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not send the message. Try again.')),
+        SnackBar(
+          content: Text(
+            error is AppFailure
+                ? error.message
+                : 'Could not send the message. Try again.',
+          ),
+        ),
       );
     } finally {
       if (mounted) {
