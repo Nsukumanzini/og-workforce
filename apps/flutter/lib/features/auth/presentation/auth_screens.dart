@@ -90,6 +90,7 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) => AuthPage(title: 'Work smarter, together.', subtitle: 'Build your business workspace and prepare your AI workforce.', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     FilledButton(onPressed: () => context.go('/sign-up'), child: const Text('Create account')),
     const SizedBox(height: 12), OutlinedButton(onPressed: () => context.go('/sign-in'), child: const Text('Sign in')),
+    const _GuestButton(),
   ]));
 }
 
@@ -105,7 +106,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => context.go('/forgot-password'), child: const Text('Forgot password?'))), const SizedBox(height: 12),
     FilledButton(onPressed: _busy ? null : _submit, child: _busy ? const CircularProgressIndicator() : const Text('Sign in')),
     TextButton(onPressed: () => context.go('/sign-up'), child: const Text('Create an account')),
+    _GuestButton(enabled: !_busy),
   ])));
+}
+
+class _GuestButton extends StatelessWidget {
+  const _GuestButton({this.enabled = true});
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: enabled ? () => context.go('/guest') : null,
+    child: const Text('Try as guest'),
+  );
 }
 
 class SignUpScreen extends ConsumerStatefulWidget { const SignUpScreen({super.key}); @override ConsumerState<SignUpScreen> createState() => _SignUpScreenState(); }
