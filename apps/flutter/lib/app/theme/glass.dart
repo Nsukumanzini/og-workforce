@@ -10,13 +10,13 @@ class GlassBackdrop extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: dark ? const Color(0xff101a19) : const Color(0xffe8f4f0),
+        color: dark ? const Color(0xff151412) : const Color(0xfff5efe6),
         gradient: RadialGradient(
           center: const Alignment(.65, -.8),
           radius: 1.35,
           colors: dark
-              ? const [Color(0xff203d37), Color(0xff101a19)]
-              : const [Color(0xffd9efe9), Color(0xfff2f9f7)],
+              ? const [Color(0xff3a2d1e), Color(0xff151412)]
+              : const [Color(0xfff1e4cf), Color(0xfffaf8f3)],
         ),
       ),
       child: child,
@@ -144,21 +144,21 @@ class GlassOrb extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0x707ecfbe)),
+          border: Border.all(color: const Color(0x70cfaa72)),
           gradient: const RadialGradient(
             center: Alignment(-.40, -.58),
             radius: .93,
             colors: [
-              Color(0xffdbfff5),
-              Color(0xff6ebbad),
-              Color(0xff285d54),
-              Color(0xff142a26),
+              Color(0xfffff0d5),
+              Color(0xffcb9e61),
+              Color(0xff6a4d29),
+              Color(0xff2b241b),
             ],
             stops: [0, .22, .60, 1],
           ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x5553a695),
+              color: Color(0x55af8146),
               blurRadius: 65,
               spreadRadius: 10,
             ),
@@ -175,12 +175,12 @@ class GlassOrb extends StatelessWidget {
                 borderRadius: BorderRadius.all(
                   Radius.elliptical(size * .43, size * .215),
                 ),
-                border: Border.all(color: const Color(0xafe4fff9), width: 1.5),
+                border: Border.all(color: const Color(0xaffff4dc), width: 1.5),
                 gradient: const LinearGradient(
                   colors: [
-                    Color(0x66d4fff4),
-                    Color(0x1578c5b6),
-                    Color(0x556ecbb8),
+                    Color(0x66f9dfac),
+                    Color(0x15caa16c),
+                    Color(0x55d5a469),
                   ],
                 ),
               ),

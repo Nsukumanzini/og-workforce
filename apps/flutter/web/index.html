@@ -32,14 +32,14 @@
   <title>OG Workforce</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    html, body { margin: 0; min-height: 100%; background: #f7f8fb; }
-    #app-loading { position: fixed; inset: 0; display: grid; place-items: center; background: #f7f8fb; color: #183b32; font: 500 16px system-ui, sans-serif; }
+    html, body { margin: 0; min-height: 100%; background: #faf8f3; }
+    #app-loading { position: fixed; inset: 0; display: grid; place-items: center; background: #faf8f3; color: #513716; font: 500 16px system-ui, sans-serif; }
     #app-loading-content { display: grid; justify-items: center; gap: 16px; }
-    #app-loading-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; color: white; background: #183b32; font-size: 29px; }
-    #app-loading-track { width: 112px; height: 3px; overflow: hidden; border-radius: 3px; background: #e2e8e5; }
+    #app-loading-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; color: white; background: #513716; font-size: 29px; }
+    #app-loading-track { width: 112px; height: 3px; overflow: hidden; border-radius: 3px; background: #e2d8c9; }
     #app-loading-track::after { content: ""; display: block; width: 45%; height: 100%; border-radius: inherit; background: #b28a4a; animation: app-loading 1.15s ease-in-out infinite alternate; }
     #app-loading-error { max-width: 260px; padding: 0 16px; text-align: center; }
-    #app-loading-retry { padding: 10px 18px; border: 0; border-radius: 8px; color: white; background: #183b32; font: inherit; cursor: pointer; }
+    #app-loading-retry { padding: 10px 18px; border: 0; border-radius: 8px; color: white; background: #513716; font: inherit; cursor: pointer; }
     @keyframes app-loading { from { transform: translateX(0); } to { transform: translateX(125%); } }
     @media (prefers-reduced-motion: reduce) { #app-loading-track::after { animation: none; width: 100%; } }
   </style>
@@ -66,7 +66,7 @@
       };
       const startupTimeout = window.setTimeout(showError, 30000);
       const bootstrap = document.createElement('script');
-      bootstrap.src = 'flutter_bootstrap.js';
+      bootstrap.src = 'flutter_bootstrap.js?palette=amber';
       bootstrap.addEventListener('error', showError, { once: true });
       document.getElementById('app-loading-retry').addEventListener('click', () => window.location.reload());
       window.addEventListener('workforce-startup-error', showError, { once: true });

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 class WorkforceTheme {
-  static const forest = Color(0xff146b61);
-  static const forestDeep = Color(0xff114d46);
-  static const mint = Color(0xffddf1ed);
-  static const mutedInk = Color(0xff516661);
+  static const forest = Color(0xff76531e);
+  static const forestDeep = Color(0xff513716);
+  static const mint = Color(0xfff5e8d4);
+  static const mutedInk = Color(0xff605a51);
 
   static ThemeData light() => _theme(Brightness.light);
   static ThemeData dark() => _theme(Brightness.dark);
@@ -13,15 +13,15 @@ class WorkforceTheme {
     final dark = brightness == Brightness.dark;
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: const Color(0xff2e9986),
+          seedColor: const Color(0xffa47631),
           brightness: brightness,
         ).copyWith(
-          surface: dark ? const Color(0xff152422) : const Color(0xfff5faf9),
-          primary: dark ? const Color(0xffb9eee4) : const Color(0xff146b61),
+          surface: dark ? const Color(0xff211f1c) : const Color(0xfffcfaf6),
+          primary: dark ? const Color(0xfff4ce91) : const Color(0xff76531e),
         );
-    final glass = dark ? const Color(0xb3213632) : const Color(0xcfffffff);
+    final glass = dark ? const Color(0xb3332d25) : const Color(0xcfffffff);
     final line = BorderSide(
-      color: dark ? const Color(0xff34534d) : const Color(0xffcfe0dc),
+      color: dark ? const Color(0xff544635) : const Color(0xffe2d8c9),
     );
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
