@@ -105,46 +105,6 @@ void main() {
     });
   }
 
-  testWidgets('guest can explore with sample data and exit to sign-in', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(320, 620));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const ProviderScope(child: WorkforceApp()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Try as guest'));
-    await tester.pumpAndSettle();
-    expect(find.text('Guest workspace'), findsOneWidget);
-
-    await tester.tap(find.text('Assistant'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byType(TextField),
-      'What are your business hours?',
-    );
-    await tester.tap(find.byTooltip('Send message'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('The sample business is open Monday to Friday, 9 am to 5 pm.'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.text('Inbox'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Casey Morgan'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Hi, when will my order be ready for collection?'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.text('Exit guest'));
-    await tester.pumpAndSettle();
-    expect(find.text('Welcome back'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('welcome and sign-in fit a small screen', (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 620));
     addTearDown(() => tester.binding.setSurfaceSize(null));

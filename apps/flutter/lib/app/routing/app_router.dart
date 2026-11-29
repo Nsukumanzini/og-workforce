@@ -29,14 +29,12 @@ import '../../features/accounts/presentation/invoice_edit_screen.dart';
 import '../../features/accounts/presentation/accounts_policy_screen.dart';
 import '../../features/tenders/presentation/tender_screens.dart';
 import '../../features/insights/presentation/workspace_tools_screens.dart';
-import '../../features/guest/presentation/guest_screen.dart';
 
 String? appRouteRedirect({
   required AuthState auth,
   required AsyncValue<Workspace?> workspace,
   required String path,
 }) {
-  if (path == '/guest') return null;
   const publicRoutes = {
     '/welcome',
     '/sign-in',
@@ -92,7 +90,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ),
     routes: [
       GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
-      GoRoute(path: '/guest', builder: (_, __) => const GuestScreen()),
       GoRoute(path: '/welcome', builder: (_, __) => const WelcomeScreen()),
       GoRoute(path: '/sign-in', builder: (_, __) => const SignInScreen()),
       GoRoute(path: '/sign-up', builder: (_, __) => const SignUpScreen()),
