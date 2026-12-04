@@ -40,6 +40,7 @@ export function configuredAiProvider(env: Env): ConfiguredProvider | null {
       name: 'groq',
       model,
       complete: (request) => groq.complete(request),
+      completeWithUsage: (request) => groq.completeWithUsage(request),
       completeStructured: (request) => groq.completeStructured(withResponseFields(request)),
     };
   }
@@ -93,6 +94,10 @@ export function configuredAiProvider(env: Env): ConfiguredProvider | null {
     name: 'workers_ai',
     get model() { return selectedModel; },
     complete: async (request) => (await run(request)).content,
+    completeWithUsage: async (request): Promise<AiCompletion> => {
+      const { content, usage, model } = await run(request);
+      return { content, provider: 'workers_ai', model, usage: usage && { inputTokens: usage.prompt_tokens, outputTokens: usage.completion_tokens, totalTokens: usage.total_tokens } };
+    },
     completeStructured: async (request): Promise<AiCompletion> => {
       const { content, structuredOutput, usage, model } = await run(withResponseFields(request), true);
       return {

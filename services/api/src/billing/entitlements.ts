@@ -21,18 +21,31 @@ export async function resolveEntitlements(repo: SupabaseRuntimeRepository, org: 
   const plans: any[] = sub?.plan_id ? await repo.listByFilter('plans', { id: sub.plan_id }) : [];
   const plan = planCatalogue.find(p => p.key === plans[0]?.key) ?? planCatalogue[0];
   const now = new Date();
-  const used = (usage as any[]).filter(v => {
+  const monthlyUsage = (usage as any[]).filter(v => {
     const created = new Date(v.created_at);
     return created.getUTCFullYear() === now.getUTCFullYear() && created.getUTCMonth() === now.getUTCMonth();
-  }).length;
+  });
+  const agentsById = new Map((agents as any[]).map(agent => [agent.id, agent.agent_type_key]));
+  const usageByAgent = new Map<string, { agent: string; requests: number; input_tokens: number; output_tokens: number }>();
+  for (const event of monthlyUsage) {
+    const agentId = String(event.agent_id ?? 'unknown');
+    const row = usageByAgent.get(agentId) ?? { agent: agentsById.get(agentId) ?? 'unknown', requests: 0, input_tokens: 0, output_tokens: 0 };
+    row.requests += Number(event.request_count ?? 1) || 0;
+    row.input_tokens += Number(event.input_tokens ?? 0) || 0;
+    row.output_tokens += Number(event.output_tokens ?? 0) || 0;
+    usageByAgent.set(agentId, row);
+  }
   return {
     subscription: sub ?? { status: 'inactive' },
     plan,
     usage: {
-      ai_requests: used,
+      ai_requests: monthlyUsage.reduce((sum, event) => sum + (Number(event.request_count ?? 1) || 0), 0),
+      ai_input_tokens: monthlyUsage.reduce((sum, event) => sum + (Number(event.input_tokens ?? 0) || 0), 0),
+      ai_output_tokens: monthlyUsage.reduce((sum, event) => sum + (Number(event.output_tokens ?? 0) || 0), 0),
       documents: (docs as any[]).length,
       crm_contacts: (contacts as any[]).length,
       ai_employees: (agents as any[]).filter(a => a.status === 'active').length,
     },
+    aiUsageByAgent: [...usageByAgent.values()].sort((a, b) => b.requests - a.requests),
   };
 }

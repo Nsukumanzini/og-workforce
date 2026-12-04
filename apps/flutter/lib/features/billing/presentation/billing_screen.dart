@@ -65,6 +65,15 @@ class _StatusContent extends StatelessWidget {
           Text('Usage', style: Theme.of(context).textTheme.titleLarge),
           Card(child: Column(children: status.metrics.map((metric) => _UsageRow(metric: metric)).toList())),
           const SizedBox(height: 20),
+          Text('AI usage by worker', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text('Activity recorded for this month', style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
+          if (status.aiUsageByAgent.isEmpty)
+            const Card(child: ListTile(leading: Icon(Icons.insights_outlined), title: Text('No AI activity yet'), subtitle: Text('Requests will appear here as your workers run.')))
+          else
+            Card(child: Column(children: status.aiUsageByAgent.map((usage) => _AgentUsageRow(usage: usage)).toList())),
+          const SizedBox(height: 20),
           Text('Included features', style: Theme.of(context).textTheme.titleLarge),
           Card(child: Padding(padding: const EdgeInsets.all(16), child: Wrap(spacing: 10, runSpacing: 10, children: status.plan.features.map((feature) => Chip(label: Text(_label(feature)))).toList()))),
           const SizedBox(height: 20),
@@ -85,6 +94,26 @@ class _StatusContent extends StatelessWidget {
           ]))),
         ],
       );
+}
+
+class _AgentUsageRow extends StatelessWidget {
+  const _AgentUsageRow({required this.usage});
+
+  final AiAgentUsage usage;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(Icons.smart_toy_outlined),
+      title: Text(_label(usage.agent)),
+      subtitle: Text('${usage.inputTokens} in · ${usage.outputTokens} out tokens'),
+      trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Text('${usage.requests}', style: Theme.of(context).textTheme.titleSmall),
+        Text('requests', style: Theme.of(context).textTheme.labelSmall),
+      ]),
+      dense: true,
+    );
+  }
 }
 
 class _UsageRow extends StatelessWidget {

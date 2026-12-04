@@ -24,5 +24,5 @@ export interface ExecutionToolDefinition<Input = unknown> extends Omit<ToolDefin
 
 export interface AiUsage { inputTokens?: number; outputTokens?: number; totalTokens?: number; }
 export interface AiCompletion { content: string; structuredOutput?: unknown; usage?: AiUsage; provider: string; model: string; }
-export interface AiProvider { complete(request: { system: string; messages: Array<{ role: string; content: string }>; tools: string[] }): Promise<string>; completeStructured?(request: { system: string; messages: Array<{ role: string; content: string }>; schema: string }): Promise<AiCompletion>; }
+export interface AiProvider { complete(request: { system: string; messages: Array<{ role: string; content: string }>; tools: string[] }): Promise<string>; completeWithUsage?(request: { system: string; messages: Array<{ role: string; content: string }>; tools: string[] }): Promise<AiCompletion>; completeStructured?(request: { system: string; messages: Array<{ role: string; content: string }>; schema: string }): Promise<AiCompletion>; }
 export interface EmbeddingProvider { embed(text: string): Promise<number[]>; model: string; dimensions: number; }

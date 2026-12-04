@@ -34,11 +34,13 @@ class BillingStatus {
       : plan = BillingPlan.fromJson(Map<String, dynamic>.from(json['plan'] ?? const {})),
         subscription = Map<String, dynamic>.from(json['subscription'] ?? const {}),
         usage = Map<String, dynamic>.from(json['usage'] ?? const {}),
+        aiUsageByAgent = (json['aiUsageByAgent'] as List? ?? const []).map((item) => AiAgentUsage.fromJson(Map<String, dynamic>.from(item as Map))).toList(),
         provider = Map<String, dynamic>.from(json['billingProvider'] ?? const {});
 
   final BillingPlan plan;
   final Map<String, dynamic> subscription;
   final Map<String, dynamic> usage;
+  final List<AiAgentUsage> aiUsageByAgent;
   final Map<String, dynamic> provider;
 
   String get subscriptionState => '${subscription['status'] ?? 'inactive'}';
@@ -57,6 +59,19 @@ class BillingStatus {
         value: _number(entry.value) ?? 0,
         limit: _number(plan.limits[entry.key]),
       )).toList();
+}
+
+class AiAgentUsage {
+  AiAgentUsage.fromJson(Map<String, dynamic> json)
+      : agent = '${json['agent'] ?? 'unknown'}',
+        requests = _number(json['requests']) ?? 0,
+        inputTokens = _number(json['input_tokens']) ?? 0,
+        outputTokens = _number(json['output_tokens']) ?? 0;
+
+  final String agent;
+  final num requests;
+  final num inputTokens;
+  final num outputTokens;
 }
 
 num? _number(Object? value) => value is num ? value : num.tryParse('$value');

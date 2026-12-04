@@ -58,6 +58,7 @@ assistantRoutes.post('/agents/business-assistant/sessions/:sessionId/messages', 
   let stage = 'conversation_history';
   let answer: string;
   let providerError: 'AI_PROVIDER_NOT_CONFIGURED' | 'AI_PROVIDER_UNAVAILABLE' | null = null;
+  let aiUsage: { inputTokens?: number; outputTokens?: number } | undefined;
   const sources: Array<{ type: string; label: string; page?: number }> = [];
   const route = routeQuestion(message);
   let facts: Record<string, unknown>[] = [];
@@ -103,7 +104,13 @@ assistantRoutes.post('/agents/business-assistant/sessions/:sessionId/messages', 
     messages.push({ role: 'user', content: message });
     if (provider) {
       try {
-        answer = await provider.complete({ system: BUSINESS_ASSISTANT_INSTRUCTIONS, messages, tools: [] });
+        if (provider.completeWithUsage) {
+          const completion = await provider.completeWithUsage({ system: BUSINESS_ASSISTANT_INSTRUCTIONS, messages, tools: [] });
+          answer = completion.content;
+          aiUsage = completion.usage;
+        } else {
+          answer = await provider.complete({ system: BUSINESS_ASSISTANT_INSTRUCTIONS, messages, tools: [] });
+        }
       } catch {
         providerError = 'AI_PROVIDER_UNAVAILABLE';
         answer = '';
@@ -151,7 +158,8 @@ assistantRoutes.post('/agents/business-assistant/sessions/:sessionId/messages', 
     });
     if (provider && !providerError) {
       await repository.insert('ai_usage_events', context.organisationId, {
-        agent_id: context.agentId, provider: provider.name, model: provider.model, request_count: 1,
+        agent_id: context.agentId, provider: provider.name, model: provider.model,
+        input_tokens: aiUsage?.inputTokens ?? null, output_tokens: aiUsage?.outputTokens ?? null, request_count: 1,
       });
     }
   } catch {
